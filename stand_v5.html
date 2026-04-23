@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stand — v5</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root {
+    --mono: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #050505;
+    min-height: 100vh;
+    font-family: var(--mono);
+    color: #e4e4e7;
+  }
+  body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 12px 60px;
+  }
+
+  .phone {
+    width: 390px;
+    background: #000;
+    border-radius: 48px;
+    border: 10px solid #1c1c1c;
+    padding: 24px 18px 22px;
+    position: relative;
+    height: 860px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ph-statusbar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #e4e4e7;
+    margin-bottom: 14px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .ph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .ph-logo {
+    font-size: 14px;
+    letter-spacing: 0.28em;
+    color: #fff;
+    font-weight: 500;
+  }
+  .ph-header-actions { display: flex; gap: 6px; align-items: center; }
+  .ph-back {
+    font-size: 11px;
+    color: #a1a1aa;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: var(--mono);
+    padding: 4px 0;
+  }
+  .ph-back:hover { color: #fff; }
+  .ph-view-title {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .ph-pill {
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #27272a;
+    color: #a1a1aa;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.15s ease;
+  }
+  .ph-pill:hover:not(:disabled) { border-color: #71717a; color: #d4d4d8; }
+  .ph-pill.active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    font-weight: 500;
+  }
+  .ph-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ph-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid #27272a;
+    color: #a1a1aa;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .ph-icon-btn:hover { border-color: #71717a; color: #fff; }
+
+  .ph-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: #52525b;
+    margin-bottom: 8px;
+  }
+  .ph-section { margin-bottom: 18px; }
+  .ph-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .ph-view {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ph-view::-webkit-scrollbar { width: 4px; }
+  .ph-view::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+  .ph-view.hidden { display: none; }
+  .ph-view-body { flex: 1; }
+
+  input[type="password"], input[type="text"], textarea {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #27272a;
+    color: #e4e4e7;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus { border-color: #71717a; }
+  input::placeholder, textarea::placeholder { color: #52525b; font-style: italic; }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+  input[type="text"].title-input {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 13px;
+    font-family: var(--sans);
+  }
+
+  .ph-primary-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    border: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    font-weight: 500;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    margin-top: 8px;
+  }
+  .ph-primary-btn:active:not(:disabled) { transform: scale(0.98); }
+  .ph-primary-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .ph-primary-btn.stop {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+  }
+  .ph-primary-btn.ghost {
+    background: transparent;
+    color: #e4e4e7;
+    border: 1px solid #27272a;
+  }
+  .ph-primary-btn.ghost:hover:not(:disabled) { border-color: #71717a; }
+
+  .ph-drop {
+    border: 1px dashed #27272a;
+    border-radius: 10px;
+    padding: 22px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ph-drop:hover { border-color: #71717a; background: rgba(255,255,255,0.02); }
+  .ph-drop .icon { font-size: 22px; opacity: 0.7; margin-bottom: 6px; }
+  .ph-drop .primary { font-size: 12px; color: #d4d4d8; }
+  .ph-drop .secondary { font-size: 10px; color: #52525b; margin-top: 4px; }
+
+  .ph-doc-tag {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .ph-doc-tag .doc-info { flex: 1; min-width: 0; }
+  .ph-doc-tag .doc-name {
+    color: #e4e4e7;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ph-doc-tag .doc-meta { color: #52525b; font-size: 10px; margin-top: 2px; }
+  .ph-doc-tag .doc-action {
+    font-size: 10px;
+    color: #71717a;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+    margin-left: 8px;
+  }
+  .ph-doc-tag .doc-action:hover { color: #ef4444; }
+
+  /* Brief mode tabs */
+  .brief-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 3px;
+    background: #0a0a0a;
+    border: 1px solid #18181b;
+    border-radius: 10px;
+  }
+  .brief-tab {
+    flex: 1;
+    padding: 7px 6px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    border-radius: 7px;
+    background: transparent;
+    border: none;
+    color: #71717a;
+    cursor: pointer;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    transition: all 0.15s ease;
+  }
+  .brief-tab:hover:not(.active) { color: #d4d4d8; }
+  .brief-tab.active {
+    background: #27272a;
+    color: #fff;
+  }
+
+  /* Manual bullets list */
+  .bullet-list-input { }
+  .bullet-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: flex-start;
+  }
+  .bullet-row .dot {
+    color: #52525b;
+    font-size: 16px;
+    padding: 7px 4px 0 0;
+    flex-shrink: 0;
+  }
+  .bullet-row input {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 12px;
+  }
+  .bullet-row .remove-btn {
+    background: transparent;
+    border: none;
+    color: #52525b;
+    cursor: pointer;
+    padding: 8px 6px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .bullet-row .remove-btn:hover { color: #ef4444; }
+  .add-bullet-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px dashed #27272a;
+    color: #71717a;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 11px;
+    transition: all 0.15s ease;
+    margin-top: 4px;
+  }
+  .add-bullet-btn:hover { border-color: #71717a; color: #d4d4d8; }
+
+  /* Brief preview chips (for PDF mode after gen) */
+  .brief-chip-group { margin-bottom: 12px; }
+  .brief-chip-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #52525b;
+    margin-bottom: 6px;
+  }
+  .brief-chip {
+    display: inline-block;
+    background: #18181b;
+    border: 1px solid #27272a;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    margin: 2px 3px 2px 0;
+    color: #d4d4d8;
+  }
+  .brief-bullet {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: #d4d4d8;
+    padding: 3px 0;
+    line-height: 1.55;
+  }
+  .agenda-card {
+    padding: 8px 10px;
+    background: #0a0a0a;
+    border: 1px solid #27272a;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+  .agenda-head { display: flex; gap: 6px; align-items: center; margin-bottom: 3px; }
+  .priority-tag {
+    font-size: 8px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .priority-tag.high { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+  .priority-tag.medium { background: rgba(234, 179, 8, 0.15); color: #fde047; }
+  .priority-tag.low { background: rgba(113, 113, 122, 0.2); color: #a1a1aa; }
+  .agenda-text { font-family: var(--sans); font-size: 11px; color: #d4d4d8; }
+  .agenda-rationale { font-size: 10px; color: #71717a; margin-top: 3px; }
+
+  /* Welcome landing */
+  .welcome-hero {
+    text-align: center;
+    padding: 24px 8px 20px;
+  }
+  .welcome-hero-greeting {
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+    font-family: var(--sans);
+  }
+  .welcome-hero-sub {
+    font-size: 11px;
+    color: #71717a;
+    letter-spacing: 0.05em;
+  }
+  .welcome-stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .welcome-stat {
+    background: #0a0a0a;
+    border: 1px solid #18181b;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .welcome-stat-v {
+    font-size: 18px;
+    font-weight: 500;
+    color: #fafafa;
+    font-family: var(--sans);
+  }
+  .welcome-stat-l {
+    font-size: 9px;
+    color: #52525b;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+  .welcome-recent {
+    margin-bottom: 18px;
+  }
+  .welcome-recent-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .welcome-recent-card:hover { border-color: #71717a; }
+  .welcome-recent-left { flex: 1; min-width: 0; margin-right: 10px; }
+  .welcome-recent-title {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: #fafafa;
+    font-weight: 500;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .welcome-recent-meta {
+    font-size: 10px;
+    color: #71717a;
+  }
+  .welcome-recent-chev {
+    color: #52525b;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .welcome-empty-inline {
+    text-align: center;
+    padding: 20px 12px;
+    color: #52525b;
+    font-size: 11px;
+    border: 1px dashed #18181b;
+    border-radius: 10px;
+    line-height: 1.6;
+  }
+
+  .ph-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .ph-strip.ended { border-style: dashed; border-color: #18181b; }
+  .ph-pair-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #e4e4e7;
+  }
+  .ph-live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+    animation: livepulse 1.6s ease-out infinite;
+  }
+  @keyframes livepulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  .ph-ended-tag { font-size: 9px; color: #52525b; letter-spacing: 0.18em; }
+  .ph-time-tag { font-size: 10px; color: #71717a; }
+
+  .active-title {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    color: #fafafa;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .ph-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: #71717a;
+    margin-bottom: 14px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #0a0a0a;
+  }
+  .ph-status-light {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #71717a;
+  }
+  .ph-status-light.connected { background: #22c55e; animation: livepulse 2s ease-in-out infinite; }
+  .ph-status-light.error { background: #ef4444; }
+  .ph-status-light.processing { background: #60a5fa; animation: livepulse 1s ease-in-out infinite; }
+
+  .ph-raw-zone {
+    background: #050505;
+    border: 1px solid #18181b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #71717a;
+    max-height: 70px;
+    overflow-y: auto;
+    line-height: 1.55;
+  }
+  .ph-raw-zone .final { color: #d4d4d8; }
+  .ph-raw-zone .interim { color: #52525b; font-style: italic; }
+  .ph-raw-zone .speaker-tag {
+    font-size: 9px;
+    padding: 0 4px;
+    background: #18181b;
+    border-radius: 3px;
+    margin-right: 4px;
+    color: #eab308;
+  }
+
+  .ph-bullet {
+    padding: 9px 0;
+    border-bottom: 1px solid #18181b;
+    font-size: 12px;
+    line-height: 1.55;
+    animation: bulletFadeIn 0.3s ease-out;
+  }
+  .ph-bullet:last-child { border-bottom: none; }
+  @keyframes bulletFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .ph-bullet-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .ph-bullet-badge {
+    font-size: 8px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .ph-bullet-badge.decision { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+  .ph-bullet-badge.action { background: rgba(234, 179, 8, 0.15); color: #fde047; }
+  .ph-bullet-badge.discussion { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+  .ph-bullet-time { font-size: 9px; color: #52525b; }
+  .ph-bullet-text {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.55;
+    color: #fafafa;
+    display: flex;
+    gap: 8px;
+  }
+  .ph-bullet-text .dot { color: #3f3f46; flex-shrink: 0; }
+
+  .ph-log { font-size: 11px; }
+  .ph-log .line {
+    padding: 4px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #71717a;
+  }
+  .ph-log .line.done { color: #22c55e; }
+  .ph-log .line.active { color: #eab308; }
+  .ph-log .line.error { color: #ef4444; }
+  .ph-log .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .ph-log .dot.pulse { animation: subtlepulse 1.4s ease-in-out infinite; }
+  @keyframes subtlepulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+  .ph-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ph-stat {
+    background: #0a0a0a;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .ph-stat .v { font-size: 18px; font-weight: 500; color: #fafafa; }
+  .ph-stat .l { font-size: 9px; color: #71717a; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  .ph-warn {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 10px;
+    color: #fca5a5;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .ph-warn code { background: rgba(239, 68, 68, 0.1); padding: 1px 4px; border-radius: 3px; }
+
+  .ph-drawer {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    border-radius: 38px;
+    padding: 24px 18px 22px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.25s ease;
+    z-index: 10;
+  }
+  .ph-drawer.open { display: flex; }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .ph-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #18181b;
+  }
+  .ph-new-session-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    background: transparent;
+    color: #fafafa;
+    border: 1px dashed #27272a;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .ph-new-session-btn:hover:not(:disabled) { border-color: #71717a; border-style: solid; }
+  .ph-new-session-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .ph-session-list { overflow-y: auto; flex: 1; padding-right: 2px; }
+  .ph-session-list::-webkit-scrollbar { width: 4px; }
+  .ph-session-list::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+  .ph-session-card {
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .ph-session-card:hover { border-color: #71717a; }
+  .ph-session-card.is-active { border-color: #ef4444; }
+  .ph-session-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #71717a;
+    margin-bottom: 4px;
+  }
+  .ph-session-card-pair {
+    color: #a1a1aa;
+    font-weight: 500;
+    font-size: 10px;
+  }
+  .ph-session-card-title {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: #fafafa;
+    font-weight: 500;
+    margin-bottom: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ph-session-card-time {
+    font-size: 9px;
+    color: #52525b;
+  }
+  .live-tag-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 8px;
+    color: #ef4444;
+    letter-spacing: 0.18em;
+  }
+
+  .ph-brief-display {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: #a1a1aa;
+    padding: 10px 12px;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    line-height: 1.55;
+    max-height: 150px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .ph-brief-display.dashed { border-style: dashed; border-color: #18181b; }
+
+  /* Search bar in Active view */
+  .ph-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #27272a;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+  .ph-search-bar:focus-within { border-color: #71717a; }
+  .ph-search-icon {
+    color: #71717a;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .ph-search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #e4e4e7;
+    font-family: var(--mono);
+    font-size: 11px;
+    outline: none;
+    padding: 0;
+  }
+  .ph-search-bar input::placeholder { color: #52525b; font-style: italic; }
+  .ph-search-clear {
+    background: transparent;
+    border: none;
+    color: #71717a;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .ph-search-clear:hover { color: #fff; }
+
+  /* Search overlay — sits inside Active view */
+  .ph-search-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    border-radius: 38px;
+    padding: 24px 18px 22px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.25s ease;
+    z-index: 15;
+  }
+  .ph-search-overlay.open { display: flex; }
+  .ph-search-overlay-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #27272a;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+  .ph-search-overlay-header input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #e4e4e7;
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    padding: 0;
+  }
+  .ph-search-overlay-header input::placeholder { color: #52525b; font-style: italic; }
+  .ph-search-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .ph-search-body::-webkit-scrollbar { width: 4px; }
+  .ph-search-body::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+  .ph-search-empty { padding: 24px 10px; text-align: center; }
+  .ph-search-example {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid #18181b;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 6px;
+    color: #a1a1aa;
+    font-family: var(--sans);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ph-search-example:hover { border-color: #71717a; color: #fff; }
+  .ph-search-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    color: #eab308;
+    font-size: 11px;
+  }
+  .ph-search-loading::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #eab308;
+    animation: subtlepulse 1.4s ease-in-out infinite;
+  }
+  .ph-search-answer {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #fafafa;
+    padding: 12px 14px;
+    background: #0a0a0a;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .ph-search-answer.no-match {
+    color: #a1a1aa;
+    border-style: dashed;
+    border-color: #18181b;
+    font-style: italic;
+  }
+  .ph-search-citation-label {
+    font-size: 9px;
+    color: #52525b;
+    letter-spacing: 0.18em;
+    margin-bottom: 8px;
+  }
+  .ph-search-citation {
+    border-left: 2px solid #27272a;
+    padding: 6px 0 6px 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .ph-search-citation:hover { border-color: #fde047; }
+  .ph-search-citation-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .ph-search-citation-text {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: #d4d4d8;
+    line-height: 1.5;
+  }
+  .ph-search-error {
+    padding: 12px;
+    color: #fca5a5;
+    font-size: 11px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="ph-statusbar">
+    <span id="ph-clock">00:00</span><span>•••</span>
+  </div>
+
+  <!-- ==================== VIEWS ==================== -->
+
+  <!-- View: Welcome (landing) -->
+  <div id="view-welcome" class="ph-view">
+    <div class="ph-header">
+      <div class="ph-logo">STAND</div>
+      <div class="ph-header-actions">
+        <button class="ph-pill" onclick="openDrawer()">History · <span id="hist-count-welcome">0</span></button>
+        <button class="ph-icon-btn" onclick="openKeySettings()" title="API Keys">⚙</button>
+      </div>
+    </div>
+
+    <div class="ph-view-body">
+      <div class="welcome-hero">
+        <div class="welcome-hero-greeting">Welcome back!</div>
+        <div class="welcome-hero-sub" id="welcome-sub">Ready when you are.</div>
+      </div>
+
+      <div class="welcome-stat-row">
+        <div class="welcome-stat">
+          <div class="welcome-stat-v" id="stat-total">0</div>
+          <div class="welcome-stat-l">Sessions</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="welcome-stat-v" id="stat-bullets">0</div>
+          <div class="welcome-stat-l">Bullets</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="welcome-stat-v" id="stat-time">0m</div>
+          <div class="welcome-stat-l">Listened</div>
+        </div>
+      </div>
+
+      <div class="welcome-recent">
+        <div class="ph-label" style="display: flex; justify-content: space-between; align-items: center;">
+          <span>RECENT</span>
+          <button class="ph-pill" onclick="openDrawer()" id="btn-view-all" style="font-size: 9px; padding: 3px 8px;">VIEW ALL</button>
+        </div>
+        <div id="welcome-recent-list"></div>
+      </div>
+    </div>
+
+    <button class="ph-primary-btn" id="btn-new-session" onclick="openSetup()">+ NEW SESSION</button>
+  </div>
+
+  <!-- View: Key Settings (API keys only) -->
+  <div id="view-keys" class="ph-view hidden">
+    <div class="ph-header">
+      <button class="ph-back" id="keys-back" onclick="keysBack()">← Back</button>
+      <div class="ph-view-title">API KEYS</div>
+      <div style="width: 40px;"></div>
+    </div>
+
+    <div class="ph-view-body">
+      <div id="protocol-warning" class="ph-warn" style="display: none;">
+        ⚠ Run on <code>http://localhost</code> — <code>file://</code> blocks mic access.
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">GEMINI / OPENROUTER</div>
+        <input type="password" id="key-gemini" placeholder="AIza... or sk-or-v1-...">
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">DEEPGRAM</div>
+        <input type="password" id="key-deepgram" placeholder="Deepgram API key">
+      </div>
+
+      <div style="font-size: 10px; color: #52525b; line-height: 1.6; margin-top: 4px;">
+        Stored in memory only. Auto-detects Google vs OpenRouter from key prefix. No persistence — re-enter after refresh.
+      </div>
+    </div>
+
+    <button class="ph-primary-btn" onclick="keysDone()" id="btn-keys-done">DONE</button>
+  </div>
+
+  <!-- View: Setup new session -->
+  <div id="view-setup" class="ph-view hidden">
+    <div class="ph-header">
+      <button class="ph-back" onclick="cancelSetup()">← Back</button>
+      <div class="ph-view-title">NEW SESSION</div>
+      <div style="width: 40px;"></div>
+    </div>
+
+    <div class="ph-view-body">
+      <div class="ph-section">
+        <div class="ph-label">MEETING NAME</div>
+        <input type="text" id="setup-title" class="title-input" placeholder="e.g. Q3 Budget Review">
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">LANGUAGE PAIR</div>
+        <div id="setup-pills" class="ph-pill-row"></div>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">BRIEF</div>
+        <div class="brief-tabs">
+          <button class="brief-tab active" data-mode="text" onclick="setBriefMode('text')">Text</button>
+          <button class="brief-tab" data-mode="bullets" onclick="setBriefMode('bullets')">Bullets</button>
+          <button class="brief-tab" data-mode="pdf" onclick="setBriefMode('pdf')">PDF</button>
+        </div>
+
+        <!-- Mode: text -->
+        <div id="brief-mode-text" class="brief-mode-panel">
+          <textarea id="setup-brief-text" rows="5" placeholder="Describe the meeting context, participants, goals..."></textarea>
+        </div>
+
+        <!-- Mode: bullets -->
+        <div id="brief-mode-bullets" class="brief-mode-panel" style="display: none;">
+          <div id="bullet-list"></div>
+          <button class="add-bullet-btn" onclick="addBulletRow()">+ Add bullet</button>
+        </div>
+
+        <!-- Mode: pdf -->
+        <div id="brief-mode-pdf" class="brief-mode-panel" style="display: none;">
+          <div id="setup-pdf-section">
+            <div class="ph-drop" onclick="document.getElementById('file-input').click()">
+              <div class="icon">📄</div>
+              <div class="primary">Tap to upload PDF</div>
+              <div class="secondary">Auto-generate brief from document</div>
+            </div>
+            <input type="file" id="file-input" accept="application/pdf" style="display:none">
+            <div id="pdf-status" class="ph-log" style="margin-top: 8px;"></div>
+          </div>
+          <div id="setup-pdf-brief" style="display: none;">
+            <div id="brief-log" class="ph-log" style="margin-bottom: 10px;"></div>
+            <div id="brief-display" style="display: none;">
+              <div class="brief-chip-group">
+                <div class="brief-chip-label">Topics</div>
+                <div id="brief-topics"></div>
+              </div>
+              <div class="brief-chip-group">
+                <div class="brief-chip-label">Participants</div>
+                <div id="brief-participants"></div>
+              </div>
+              <div class="brief-chip-group">
+                <div class="brief-chip-label">Key Terms</div>
+                <div id="brief-terms"></div>
+              </div>
+              <div class="brief-chip-group">
+                <div class="brief-chip-label">Goals</div>
+                <div id="brief-goals"></div>
+              </div>
+              <div class="brief-chip-group">
+                <div class="brief-chip-label">Agenda</div>
+                <div id="brief-agenda"></div>
+              </div>
+              <div style="margin-top: 10px;">
+                <div class="brief-chip-label">Editable brief</div>
+                <textarea id="brief-editable" rows="5"></textarea>
+              </div>
+              <div style="display: flex; gap: 6px; margin-top: 8px;">
+                <button class="ph-pill" onclick="generateBrief()">↻ Regenerate</button>
+                <div style="flex: 1;"></div>
+                <button class="ph-pill" onclick="removePdfFromSetup()">Remove PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="ph-primary-btn" onclick="startSession()">START LISTENING</button>
+  </div>
+
+  <!-- View: Active session -->
+  <div id="view-active" class="ph-view hidden">
+    <div class="ph-header">
+      <button class="ph-back" onclick="minimizeActive()">←</button>
+      <div class="ph-logo">STAND</div>
+      <button class="ph-pill" onclick="openDrawer()">History · <span id="hist-count-2">0</span></button>
+    </div>
+
+    <div class="ph-view-body">
+      <div class="active-title" id="active-title">Meeting</div>
+
+      <div class="ph-strip">
+        <div class="ph-pair-tag">
+          <span class="ph-live-dot"></span>
+          <span id="active-pair">中 → TH</span>
+        </div>
+        <div class="ph-time-tag" id="active-elapsed">0:00</div>
+      </div>
+
+      <div class="ph-search-bar">
+        <span class="ph-search-icon">⌕</span>
+        <input type="text" id="active-search-input" placeholder="Ask about this session..." autocomplete="off">
+        <button class="ph-search-clear" id="active-search-clear" onclick="clearSearch()" style="display:none;">×</button>
+      </div>
+
+      <div class="ph-status-row">
+        <span class="ph-status-light" id="active-status-light"></span>
+        <span id="active-status-text">Ready</span>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">LIVE RAW</div>
+        <div class="ph-raw-zone" id="active-raw-zone">
+          <span style="color: #52525b;">Waiting for audio...</span>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">SUMMARY</div>
+        <div id="active-bullets">
+          <div style="color: #52525b; font-size: 11px; padding: 10px 0;">Bullets will appear every ~10s...</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label" style="display: flex; justify-content: space-between; align-items: center;">
+          <span>DEBUG</span>
+          <button class="ph-pill" onclick="toggleDebug()" style="font-size: 9px; padding: 2px 7px;" id="btn-toggle-debug">Hide</button>
+        </div>
+        <div id="debug-panel" style="background: #050505; border: 1px solid #18181b; border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 10px; color: #71717a; max-height: 140px; overflow-y: auto; line-height: 1.6;">
+          <span style="color: #52525b;">(no activity)</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="ph-primary-btn stop" onclick="endSession()">END SESSION</button>
+
+    <!-- Search overlay (sits on top of active view content) -->
+    <div class="ph-search-overlay" id="search-overlay">
+      <div class="ph-search-overlay-header">
+        <span class="ph-search-icon">⌕</span>
+        <input type="text" id="overlay-search-input" placeholder="Ask about this session..." autocomplete="off">
+        <button class="ph-pill" onclick="closeSearch()">Close</button>
+      </div>
+      <div class="ph-search-body" id="search-body">
+        <div class="ph-search-empty">
+          <div style="font-size: 11px; color: #71717a; line-height: 1.7;">
+            Ask a question to recall what's been<br/>discussed so far in this meeting.
+          </div>
+          <div style="margin-top: 16px;">
+            <div style="font-size: 9px; color: #52525b; letter-spacing: 0.18em; margin-bottom: 8px;">TRY</div>
+            <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">What did they say about budget?</button>
+            <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">Any decisions made yet?</button>
+            <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">What action items came up?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View: Read-only -->
+  <div id="view-readonly" class="ph-view hidden">
+    <div class="ph-header">
+      <button class="ph-back" onclick="closeReadonly()">← Back</button>
+      <div class="ph-view-title" id="ro-pair-title">中 → TH</div>
+      <div style="width: 40px;"></div>
+    </div>
+
+    <div class="ph-view-body">
+      <div class="active-title" id="ro-title">Meeting</div>
+
+      <div class="ph-strip ended">
+        <div class="ph-pair-tag">
+          <span class="ph-ended-tag">ENDED</span>
+          <span id="ro-pair">中 → TH</span>
+        </div>
+        <div class="ph-time-tag" id="ro-time">—</div>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">BRIEF</div>
+        <div class="ph-brief-display dashed" id="ro-brief"></div>
+      </div>
+
+      <div class="ph-section">
+        <div class="ph-label">SUMMARY (<span id="ro-bullet-count">0</span>)</div>
+        <div id="ro-bullets"></div>
+      </div>
+    </div>
+
+    <button class="ph-primary-btn ghost" id="btn-ro-annotate" onclick="annotateFromReadonly()">ANNOTATE PDF</button>
+  </div>
+
+  <!-- View: Annotate result -->
+  <div id="view-annotate" class="ph-view hidden">
+    <div class="ph-header">
+      <button class="ph-back" onclick="closeAnnotate()">← Back</button>
+      <div class="ph-view-title">ANNOTATE</div>
+      <div style="width: 40px;"></div>
+    </div>
+
+    <div class="ph-view-body">
+      <div id="annotate-log" class="ph-log" style="margin-bottom: 12px;"></div>
+      <div id="annotate-result" style="display: none;">
+        <div class="ph-stats" id="annotate-stats"></div>
+      </div>
+    </div>
+
+    <button class="ph-primary-btn" id="btn-download" onclick="downloadPdf()" style="display: none;">⬇ DOWNLOAD ANNOTATED PDF</button>
+  </div>
+
+  <!-- Drawer: History -->
+  <div class="ph-drawer" id="ph-drawer">
+    <div class="ph-statusbar">
+      <span id="drawer-clock">00:00</span><span>•••</span>
+    </div>
+    <div class="ph-drawer-header">
+      <div class="ph-logo">History</div>
+      <button class="ph-pill" onclick="closeDrawer()">Close</button>
+    </div>
+    <button class="ph-new-session-btn" id="btn-drawer-new" onclick="openSetup()" disabled>
+      <span style="font-size: 14px;">+</span><span>NEW SESSION</span>
+    </button>
+    <div id="ph-session-list" class="ph-session-list"></div>
+  </div>
+
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = (id) => document.getElementById(id);
+
+if (location.protocol === 'file:') $('protocol-warning').style.display = 'block';
+
+const LANG_PAIRS = [
+  { from: 'zh', to: 'th', label: '中 → TH', dgLang: 'zh-CN' },
+  { from: 'th', to: 'zh', label: 'TH → 中', dgLang: 'th' },
+  { from: 'en', to: 'zh', label: 'EN → 中', dgLang: 'en-US' },
+  { from: 'zh', to: 'en', label: '中 → EN', dgLang: 'zh-CN' },
+  { from: 'en', to: 'th', label: 'EN → TH', dgLang: 'en-US' },
+  { from: 'th', to: 'en', label: 'TH → EN', dgLang: 'th' },
+];
+
+const OUTPUT_INSTRUCTION = {
+  th: 'Output in formal written Thai (ภาษาเขียนทางการ) — no spoken particles (ครับ/ค่ะ/นะ).',
+  zh: 'Output in formal written Chinese (正式书面中文) — no spoken particles.',
+  en: 'Output in formal written English — concise business register.',
+};
+
+const state = {
+  keys: { gemini: '', deepgram: '' },
+  // PDF is per-setup now, not global. But we keep a 'current setup' PDF.
+  setupPdf: { file: null, bytes: null, chunks: [] },
+  setupBriefStruct: null,    // from PDF auto-gen
+  setupPair: LANG_PAIRS[0],
+  setupBriefMode: 'text',    // 'text' | 'bullets' | 'pdf'
+  sessions: [],
+  activeSessionId: null,
+  viewingSessionId: null,
+  socket: null,
+  mediaRecorder: null,
+  stream: null,
+  buffer: { utterances: [], lastFlush: 0, isProcessing: false, pendingFlush: false },
+  keepaliveInterval: null,
+  flushInterval: null,
+  clockInterval: null,
+  annotatedBytes: null,
+  annotatedSessionId: null,
+  prevView: 'welcome',
+  currentView: 'welcome',
+};
+
+// ==================== UTILS ====================
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Strip spaces inserted between Thai characters (Deepgram phoneme-level artifact)
+function fixThaiSpacing(text) {
+  if (!text) return text;
+  // Remove single space between two Thai characters (U+0E00 - U+0E7F)
+  let prev;
+  let cur = text;
+  do {
+    prev = cur;
+    cur = cur.replace(/([\u0E00-\u0E7F])\s+([\u0E00-\u0E7F])/g, '$1$2');
+  } while (cur !== prev);
+  return cur;
+}
+function logTo(elId, text, status = 'active') {
+  const line = document.createElement('div');
+  line.className = `line ${status}`;
+  line.innerHTML = `<span class="dot ${status === 'active' ? 'pulse' : ''}"></span><span class="msg">${escapeHtml(text)}</span>`;
+  $(elId).appendChild(line);
+  return line;
+}
+function logDone(line, text) {
+  line.className = 'line done';
+  line.querySelector('.dot').classList.remove('pulse');
+  if (text) line.querySelector('.msg').textContent = text;
+}
+function logFail(line, text) {
+  line.className = 'line error';
+  line.querySelector('.dot').classList.remove('pulse');
+  line.querySelector('.msg').textContent = text;
+}
+function formatElapsed(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return `${h}:${String(m % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}
+function formatDateTime(d) {
+  const today = new Date();
+  const isToday = d.toDateString() === today.toDateString();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  if (isToday) return `Today · ${hh}:${mm}`;
+  const day = String(d.getDate()).padStart(2, '0');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${day} ${months[d.getMonth()]} · ${hh}:${mm}`;
+}
+
+const VIEWS = ['welcome', 'keys', 'setup', 'active', 'readonly', 'annotate'];
+function showView(name) {
+  VIEWS.forEach(v => $('view-' + v).classList.toggle('hidden', v !== name));
+  state.currentView = name;
+}
+function openDrawer() { renderDrawer(); $('ph-drawer').classList.add('open'); }
+function closeDrawer() { $('ph-drawer').classList.remove('open'); }
+function getActive() { return state.sessions.find(s => s.id === state.activeSessionId); }
+function setupReady() { return state.keys.gemini && state.keys.deepgram; }
+
+// ==================== WELCOME ====================
+function renderWelcome() {
+  const n = state.sessions.length;
+  const totalBullets = state.sessions.reduce((a, s) => a + s.bullets.length, 0);
+  const totalMs = state.sessions.reduce((a, s) => a + (s.durationMs || 0), 0);
+  const totalMin = Math.floor(totalMs / 60000);
+  $('stat-total').textContent = n;
+  $('stat-bullets').textContent = totalBullets;
+  $('stat-time').textContent = totalMin < 60 ? totalMin + 'm' : Math.floor(totalMin/60) + 'h ' + (totalMin % 60) + 'm';
+
+  $('welcome-sub').textContent = !setupReady()
+    ? 'Add API keys to get started →'
+    : (n === 0 ? 'Tap NEW SESSION below to begin.' : 'Ready when you are.');
+
+  $('btn-new-session').disabled = !setupReady();
+  $('btn-drawer-new').disabled = !setupReady();
+  $('btn-view-all').disabled = n === 0;
+
+  const list = $('welcome-recent-list');
+  list.innerHTML = '';
+  if (n === 0) {
+    list.innerHTML = '<div class="welcome-empty-inline">No sessions yet.<br/>Your past meetings will show here.</div>';
+    return;
+  }
+  state.sessions.slice(0, 3).forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'welcome-recent-card';
+    const isLive = s.status === 'live';
+    const badge = isLive ? '<span class="live-tag-mini"><span class="ph-live-dot"></span>LIVE</span>' : `<span>${formatElapsed(s.durationMs)}</span>`;
+    card.innerHTML = `
+      <div class="welcome-recent-left">
+        <div class="welcome-recent-title">${escapeHtml(s.title || 'Untitled')}</div>
+        <div class="welcome-recent-meta">${s.langPair.label} · ${formatDateTime(s.startedAt)} · ${s.bullets.length} bullets</div>
+      </div>
+      <div class="welcome-recent-chev">›</div>
+    `;
+    card.onclick = () => viewSession(s.id);
+    list.appendChild(card);
+  });
+}
+
+// ==================== KEYS ====================
+function openKeySettings() {
+  state.prevView = state.currentView;
+  showView('keys');
+  $('btn-keys-done').textContent = setupReady() ? 'DONE' : 'CONTINUE';
+  $('keys-back').style.visibility = setupReady() ? 'visible' : 'hidden';
+}
+function keysBack() {
+  showView(state.prevView || 'welcome');
+  if (state.prevView === 'welcome') renderWelcome();
+}
+function keysDone() {
+  if (!setupReady()) { alert('Add both keys to continue'); return; }
+  renderWelcome();
+  showView('welcome');
+}
+
+$('key-gemini').addEventListener('input', updateKeys);
+$('key-deepgram').addEventListener('input', updateKeys);
+function updateKeys() {
+  state.keys.gemini = $('key-gemini').value.trim();
+  state.keys.deepgram = $('key-deepgram').value.trim();
+  $('btn-keys-done').textContent = setupReady() ? 'DONE' : 'CONTINUE';
+}
+
+// ==================== SETUP NEW SESSION ====================
+function openSetup() {
+  if (!setupReady()) {
+    if (confirm('API keys not set. Go to Settings?')) openKeySettings();
+    return;
+  }
+  closeDrawer();
+  state.setupPair = LANG_PAIRS[0];
+  state.setupPdf = { file: null, bytes: null, chunks: [] };
+  state.setupBriefStruct = null;
+  state.setupBriefMode = 'text';
+  $('setup-title').value = '';
+  $('setup-brief-text').value = '';
+  renderSetupPills();
+  setBriefMode('text');
+  // Reset bullets to 1 empty row
+  $('bullet-list').innerHTML = '';
+  addBulletRow();
+  // Reset PDF section
+  $('setup-pdf-section').style.display = 'block';
+  $('setup-pdf-brief').style.display = 'none';
+  $('brief-display').style.display = 'none';
+  $('pdf-status').innerHTML = '';
+  $('brief-log').innerHTML = '';
+  showView('setup');
+}
+
+function cancelSetup() {
+  if (getActive()) showView('active');
+  else { renderWelcome(); showView('welcome'); }
+}
+
+function renderSetupPills() {
+  const c = $('setup-pills');
+  c.innerHTML = '';
+  LANG_PAIRS.forEach(p => {
+    const btn = document.createElement('button');
+    const isActive = p.from === state.setupPair.from && p.to === state.setupPair.to;
+    btn.className = 'ph-pill' + (isActive ? ' active' : '');
+    btn.textContent = p.label;
+    btn.onclick = () => { state.setupPair = p; renderSetupPills(); };
+    c.appendChild(btn);
+  });
+}
+
+function setBriefMode(mode) {
+  state.setupBriefMode = mode;
+  document.querySelectorAll('.brief-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  ['text', 'bullets', 'pdf'].forEach(m => {
+    $('brief-mode-' + m).style.display = m === mode ? 'block' : 'none';
+  });
+}
+
+function addBulletRow(value = '') {
+  const list = $('bullet-list');
+  const row = document.createElement('div');
+  row.className = 'bullet-row';
+  row.innerHTML = `
+    <span class="dot">•</span>
+    <input type="text" placeholder="Bullet point..." value="${escapeHtml(value)}">
+    <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+  `;
+  list.appendChild(row);
+  setTimeout(() => row.querySelector('input').focus(), 50);
+}
+
+function getBulletsFromManualInput() {
+  const rows = $('bullet-list').querySelectorAll('input');
+  return Array.from(rows).map(r => r.value.trim()).filter(v => v);
+}
+
+function buildBriefFromMode() {
+  const mode = state.setupBriefMode;
+  if (mode === 'text') {
+    return $('setup-brief-text').value.trim();
+  }
+  if (mode === 'bullets') {
+    const bullets = getBulletsFromManualInput();
+    if (bullets.length === 0) return '';
+    return '=== MEETING BRIEF ===\n\nKey points:\n' + bullets.map(b => `  - ${b}`).join('\n');
+  }
+  if (mode === 'pdf') {
+    return $('brief-editable').value.trim();
+  }
+  return '';
+}
+
+// ==================== PDF IN SETUP ====================
+$('file-input').addEventListener('change', (e) => {
+  if (e.target.files[0]) handlePdfUpload(e.target.files[0]);
+});
+
+async function handlePdfUpload(file) {
+  if (file.type !== 'application/pdf') return alert('Must be PDF');
+  state.setupPdf.file = file;
+  state.setupPdf.bytes = await file.arrayBuffer();
+  $('pdf-status').innerHTML = '';
+  const l = logTo('pdf-status', 'Extracting text + coordinates...');
+  try {
+    state.setupPdf.chunks = await extractChunks(state.setupPdf.bytes);
+    if (state.setupPdf.chunks.length === 0) {
+      logFail(l, 'No text found — PDF may be scanned');
+      return;
+    }
+    const pages = Math.max(...state.setupPdf.chunks.map(c => c.page));
+    logDone(l, `Extracted ${state.setupPdf.chunks.length} chunks · ${pages} pages`);
+    $('setup-pdf-section').style.display = 'none';
+    $('setup-pdf-brief').style.display = 'block';
+    await generateBrief();
+  } catch (err) {
+    logFail(l, err.message || String(err));
+  }
+}
+
+function removePdfFromSetup() {
+  state.setupPdf = { file: null, bytes: null, chunks: [] };
+  state.setupBriefStruct = null;
+  $('setup-pdf-section').style.display = 'block';
+  $('setup-pdf-brief').style.display = 'none';
+  $('brief-display').style.display = 'none';
+  $('pdf-status').innerHTML = '';
+  $('brief-log').innerHTML = '';
+}
+
+async function extractChunks(arrayBuffer) {
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+  const chunks = [];
+  let chunkIdx = 0;
+  for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+    const page = await pdf.getPage(pageNum);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    const items = content.items.filter(it => it.str && it.str.trim());
+    if (items.length === 0) continue;
+    const yTol = 3;
+    const sorted = items.slice().sort((a, b) => {
+      const dy = b.transform[5] - a.transform[5];
+      if (Math.abs(dy) > yTol) return dy;
+      return a.transform[4] - b.transform[4];
+    });
+    const lines = [];
+    let cur = null;
+    for (const it of sorted) {
+      const x = it.transform[4], y = it.transform[5];
+      const w = it.width || 0, h = it.height || (it.transform[3] || 10);
+      if (!cur || Math.abs(cur.y - y) > yTol) {
+        cur = { y, items: [], minX: x, maxX: x + w, minY: y, maxY: y + h, height: h };
+        lines.push(cur);
+      }
+      cur.items.push(it);
+      cur.minX = Math.min(cur.minX, x); cur.maxX = Math.max(cur.maxX, x + w);
+      cur.minY = Math.min(cur.minY, y); cur.maxY = Math.max(cur.maxY, y + h);
+    }
+    const heights = lines.map(l => l.height).filter(h => h > 0);
+    const medH = heights.length ? heights.sort((a, b) => a - b)[Math.floor(heights.length / 2)] : 12;
+    const gapThresh = medH * 1.7;
+    const paras = [];
+    let p = null;
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const prev = lines[i - 1];
+      const gap = prev ? Math.abs(prev.y - ln.y) : 0;
+      if (!p || gap > gapThresh) {
+        p = { lines: [], minX: ln.minX, maxX: ln.maxX, minY: ln.minY, maxY: ln.maxY };
+        paras.push(p);
+      }
+      p.lines.push(ln);
+      p.minX = Math.min(p.minX, ln.minX); p.maxX = Math.max(p.maxX, ln.maxX);
+      p.minY = Math.min(p.minY, ln.minY); p.maxY = Math.max(p.maxY, ln.maxY);
+    }
+    for (const para of paras) {
+      const text = para.lines.map(l => l.items.map(it => it.str).join('')).join(' ').replace(/\s+/g, ' ').trim();
+      if (!text || text.length < 3) continue;
+      chunks.push({
+        id: `c${chunkIdx++}`, text, page: pageNum,
+        bbox: { x: para.minX, y: para.minY, width: para.maxX - para.minX, height: para.maxY - para.minY },
+        pageHeight: viewport.height, pageWidth: viewport.width,
+      });
+    }
+  }
+  return chunks;
+}
+
+async function generateBrief() {
+  $('brief-log').innerHTML = '';
+  $('brief-display').style.display = 'none';
+  if (state.setupPdf.chunks.length === 0) {
+    logTo('brief-log', 'No PDF loaded', 'error');
+    return;
+  }
+  const l = logTo('brief-log', 'Generating brief from PDF...');
+  try {
+    state.setupBriefStruct = await callGenerateBrief(state.setupPdf.chunks, state.keys.gemini);
+    renderBrief(state.setupBriefStruct);
+    logDone(l, 'Brief generated — edit below if needed');
+    $('brief-display').style.display = 'block';
+  } catch (err) {
+    logFail(l, err.message || String(err));
+  }
+}
+
+async function callGenerateBrief(chunks, apiKey) {
+  const docText = chunks.map(c => `[${c.id} p${c.page}] ${c.text}`).join('\n').slice(0, 40000);
+  const sys = `You are an AI meeting preparation assistant.
+Given a document, extract a structured pre-meeting brief.
+Output ONLY valid JSON. No markdown fences.
+Rules:
+- Brief language: match the document's primary language. If mixed, default to English.
+- Keep technical terms verbatim (API, KPI, Q3, ROI, SKU)
+- Keep proper nouns verbatim
+- discussion_agenda: specific items based on document. Concrete, not generic.`;
+  const user = `DOCUMENT CONTENT:
+
+${docText}
+
+Return strict JSON:
+{
+  "topics": ["..."],
+  "participants": ["..."],
+  "key_terms": ["..."],
+  "goals": ["..."],
+  "discussion_agenda": [{"text":"...","rationale":"...","priority":"high|medium|low"}]
+}`;
+  const raw = await callGemini(sys, user, apiKey);
+  return parseJson(raw);
+}
+
+function renderBrief(brief) {
+  $('brief-topics').innerHTML = (brief.topics || []).map(t => `<span class="brief-chip">${escapeHtml(t)}</span>`).join('') || '<span style="color:#52525b; font-size: 10px;">—</span>';
+  $('brief-participants').innerHTML = (brief.participants || []).map(p => `<span class="brief-chip">${escapeHtml(p)}</span>`).join('') || '<span style="color:#52525b; font-size: 10px;">—</span>';
+  $('brief-terms').innerHTML = (brief.key_terms || []).map(t => `<span class="brief-chip">${escapeHtml(t)}</span>`).join('') || '<span style="color:#52525b; font-size: 10px;">—</span>';
+  $('brief-goals').innerHTML = (brief.goals || []).map(g => `<div class="brief-bullet">• ${escapeHtml(g)}</div>`).join('') || '<span style="color:#52525b; font-size: 10px;">—</span>';
+  $('brief-agenda').innerHTML = (brief.discussion_agenda || []).map(a => `
+    <div class="agenda-card">
+      <div class="agenda-head">
+        <span class="priority-tag ${a.priority || 'medium'}">${a.priority || 'medium'}</span>
+        <span class="agenda-text">${escapeHtml(a.text)}</span>
+      </div>
+      ${a.rationale ? `<div class="agenda-rationale">${escapeHtml(a.rationale)}</div>` : ''}
+    </div>
+  `).join('') || '<span style="color:#52525b; font-size: 10px;">—</span>';
+  $('brief-editable').value = briefToText(brief);
+}
+
+function briefToText(brief) {
+  const lines = [];
+  lines.push('=== MEETING BRIEF ===\n');
+  lines.push('Topics:');
+  (brief.topics || []).forEach(t => lines.push(`  - ${t}`));
+  lines.push('\nParticipants:');
+  (brief.participants || []).forEach(p => lines.push(`  - ${p}`));
+  lines.push('\nKey Terms: ' + (brief.key_terms || []).join(', '));
+  lines.push('\nGoals:');
+  (brief.goals || []).forEach(g => lines.push(`  - ${g}`));
+  lines.push('\nDiscussion Agenda:');
+  (brief.discussion_agenda || []).forEach(a => {
+    lines.push(`  [${a.priority || 'medium'}] ${a.text}`);
+    if (a.rationale) lines.push(`         rationale: ${a.rationale}`);
+  });
+  return lines.join('\n');
+}
+
+// ==================== SESSION LIFECYCLE ====================
+async function startSession() {
+  const title = $('setup-title').value.trim();
+  if (!title) {
+    alert('Enter a meeting name');
+    $('setup-title').focus();
+    return;
+  }
+  if (getActive()) {
+    if (!confirm('Active session running. End and start new?')) return;
+    await endSession();
+  }
+  const brief = buildBriefFromMode();
+  const newSession = {
+    id: 's' + Date.now(),
+    title,
+    langPair: state.setupPair,
+    brief,
+    briefMode: state.setupBriefMode,
+    // Snapshot PDF onto session if PDF mode used
+    pdf: state.setupBriefMode === 'pdf' && state.setupPdf.file ? {
+      file: state.setupPdf.file,
+      bytes: state.setupPdf.bytes,
+      chunks: state.setupPdf.chunks,
+    } : null,
+    bullets: [],
+    startedAt: new Date(),
+    startedAtMs: Date.now(),
+    durationMs: 0,
+    status: 'live',
+  };
+  state.sessions.unshift(newSession);
+  state.activeSessionId = newSession.id;
+  $('active-title').textContent = newSession.title;
+  $('active-pair').textContent = newSession.langPair.label;
+  $('active-bullets').innerHTML = '<div style="color: #52525b; font-size: 11px; padding: 10px 0;">Bullets will appear every ~10s...</div>';
+  $('active-raw-zone').innerHTML = '<span style="color: #52525b;">Connecting...</span>';
+  $('debug-panel').innerHTML = '<span style="color: #52525b;">(no activity)</span>';
+  showView('active');
+  updateHistCounts();
+  debugLog(`Session started · ${newSession.langPair.dgLang} → ${newSession.langPair.to}`, 'done');
+  await beginRecording(newSession);
+}
+
+async function endSession() {
+  const s = getActive();
+  if (!s) return;
+  await stopRecording();
+  s.status = 'ended';
+  s.durationMs = Date.now() - s.startedAtMs;
+  state.activeSessionId = null;
+  renderWelcome();
+  showView('welcome');
+}
+
+function minimizeActive() {
+  // Keep recording but go back to welcome
+  renderWelcome();
+  showView('welcome');
+}
+
+function closeReadonly() {
+  state.viewingSessionId = null;
+  if (getActive()) showView('active');
+  else { renderWelcome(); showView('welcome'); }
+}
+
+function viewSession(id) {
+  const s = state.sessions.find(x => x.id === id);
+  if (!s) return;
+  if (s.status === 'live') { closeDrawer(); showView('active'); return; }
+  state.viewingSessionId = id;
+  $('ro-pair-title').textContent = s.langPair.label;
+  $('ro-pair').textContent = s.langPair.label;
+  $('ro-title').textContent = s.title || 'Untitled';
+  $('ro-time').textContent = `${formatDateTime(s.startedAt)} · ${formatElapsed(s.durationMs)}`;
+  $('ro-brief').textContent = s.brief || '(no brief)';
+  $('ro-bullet-count').textContent = s.bullets.length;
+  const bc = $('ro-bullets');
+  bc.innerHTML = '';
+  if (s.bullets.length === 0) {
+    bc.innerHTML = '<div style="color: #52525b; font-size: 11px; padding: 10px 0;">No bullets captured.</div>';
+  } else {
+    s.bullets.forEach(b => bc.appendChild(buildBulletNode(b)));
+  }
+  const canAnnotate = s.pdf && s.pdf.chunks.length > 0 && s.bullets.length > 0;
+  $('btn-ro-annotate').disabled = !canAnnotate;
+  if (!canAnnotate) {
+    $('btn-ro-annotate').textContent = !s.pdf ? 'NO PDF IN SESSION' : 'NO BULLETS';
+    $('btn-ro-annotate').style.display = s.pdf ? 'block' : 'none';
+  } else {
+    $('btn-ro-annotate').textContent = 'ANNOTATE PDF';
+    $('btn-ro-annotate').style.display = 'block';
+  }
+  closeDrawer();
+  showView('readonly');
+}
+
+function buildBulletNode(b) {
+  const node = document.createElement('div');
+  node.className = 'ph-bullet';
+  node.innerHTML = `
+    <div class="ph-bullet-meta">
+      <span class="ph-bullet-badge ${b.type || 'discussion'}">${b.type || 'discussion'}</span>
+      <span class="ph-bullet-time">${b.timestamp || ''}</span>
+    </div>
+    <div class="ph-bullet-text"><span class="dot">•</span><span>${escapeHtml(b.text)}</span></div>
+  `;
+  return node;
+}
+
+function updateHistCounts() {
+  ['hist-count-2', 'hist-count-welcome'].forEach(id => { const el = $(id); if (el) el.textContent = state.sessions.length; });
+}
+
+// ==================== DRAWER ====================
+function renderDrawer() {
+  $('drawer-clock').textContent = $('ph-clock').textContent;
+  const c = $('ph-session-list');
+  c.innerHTML = '';
+  if (state.sessions.length === 0) {
+    c.innerHTML = '<div style="text-align:center; color:#52525b; font-size:11px; padding:30px 10px;">No sessions yet.<br/>Tap NEW SESSION above.</div>';
+    return;
+  }
+  state.sessions.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'ph-session-card' + (s.status === 'live' ? ' is-active' : '');
+    let html = '<div class="ph-session-card-meta">';
+    html += `<span class="ph-session-card-pair">${s.langPair.label}</span>`;
+    if (s.status === 'live') {
+      html += '<span class="live-tag-mini"><span class="ph-live-dot"></span>LIVE</span>';
+    } else {
+      html += `<span>${formatElapsed(s.durationMs)}</span>`;
+    }
+    html += '</div>';
+    html += `<div class="ph-session-card-title">${escapeHtml(s.title || 'Untitled')}</div>`;
+    html += `<div class="ph-session-card-time">${formatDateTime(s.startedAt)} · ${s.bullets.length} bullets</div>`;
+    card.innerHTML = html;
+    card.onclick = () => viewSession(s.id);
+    c.appendChild(card);
+  });
+}
+
+// ==================== RECORDING ====================
+function setActiveStatus(text, light) {
+  $('active-status-text').textContent = text;
+  $('active-status-light').className = 'ph-status-light ' + (light || '');
+}
+
+async function beginRecording(session) {
+  try {
+    setActiveStatus('Requesting mic...', 'processing');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
+    });
+    state.stream = stream;
+    setActiveStatus('Connecting Deepgram...', 'processing');
+    // Per-language endpointing tuning
+    // Thai has no word spaces — needs longer silence to detect utterance boundary
+    const isThai = session.langPair.dgLang === 'th';
+    const params = new URLSearchParams({
+      language: session.langPair.dgLang,
+      model: 'nova-2',
+      punctuate: 'true',
+      smart_format: 'true',
+      interim_results: 'true',
+      endpointing: isThai ? '600' : '300',
+      utterance_end_ms: isThai ? '1500' : '1000',
+      diarize: 'true',
+    });
+    const url = `wss://api.deepgram.com/v1/listen?${params}`;
+    const socket = new WebSocket(url, ['token', state.keys.deepgram]);
+    state.socket = socket;
+
+    socket.addEventListener('open', () => {
+      setActiveStatus('● Listening', 'connected');
+      debugLog('Deepgram connected', 'done');
+      $('active-raw-zone').innerHTML = '';
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+      }
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      state.mediaRecorder = recorder;
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0 && socket.readyState === WebSocket.OPEN) socket.send(e.data);
+      };
+      recorder.start(250);
+      state.keepaliveInterval = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'KeepAlive' }));
+      }, 8000);
+      state.buffer.lastFlush = Date.now();
+      state.flushInterval = setInterval(() => {
+        const elapsed = Date.now() - state.buffer.lastFlush;
+        if (elapsed >= 10000 && state.buffer.utterances.length > 0) {
+          debugLog(`10s timer fired (${state.buffer.utterances.length} utt buffered)`);
+          flushBuffer();
+        }
+      }, 1000);
+      state.clockInterval = setInterval(updateActiveClock, 1000);
+    });
+
+    socket.addEventListener('message', (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+      handleDeepgramMessage(msg);
+    });
+    socket.addEventListener('error', () => setActiveStatus('Socket error', 'error'));
+    socket.addEventListener('close', (e) => {
+      const codeMap = {1000:'Normal',1006:'Abnormal (auth/network)',1008:'Policy — check key',1011:'Server error',4000:'Bad request',4008:'Invalid params'};
+      const reason = codeMap[e.code] || `code ${e.code}`;
+      if (getActive()) setActiveStatus(`Disconnected: ${reason}`, 'error');
+    });
+
+  } catch (err) {
+    console.error(err);
+    alert('Error: ' + (err.message || err));
+    setActiveStatus('Error', 'error');
+  }
+}
+
+function handleDeepgramMessage(msg) {
+  if (msg.type === 'Results') {
+    const alt = msg.channel?.alternatives?.[0];
+    if (!alt) return;
+    let text = (alt.transcript || '').trim();
+    if (!text) return;
+    // Fix Thai spacing artifact
+    text = fixThaiSpacing(text);
+    let speaker = null;
+    if (alt.words && alt.words.length > 0 && alt.words[0].speaker !== undefined) {
+      speaker = alt.words[0].speaker;
+    }
+    if (msg.is_final) {
+      state.buffer.utterances.push({ text, speaker, ts: Date.now() });
+      appendRawFinal(text, speaker);
+      if (msg.speech_final) {
+        debugLog('speech_final → flush');
+        flushBuffer();
+      }
+    } else {
+      showInterim(text, speaker);
+    }
+  } else if (msg.type === 'UtteranceEnd') {
+    debugLog('UtteranceEnd → flush');
+    flushBuffer();
+  }
+}
+
+function appendRawFinal(text, speaker) {
+  const zone = $('active-raw-zone');
+  const interim = zone.querySelector('.interim-line');
+  if (interim) interim.remove();
+  const line = document.createElement('div');
+  line.className = 'final';
+  const spk = speaker !== null ? `<span class="speaker-tag">S${speaker}</span>` : '';
+  line.innerHTML = `${spk}${escapeHtml(text)}`;
+  zone.appendChild(line);
+  zone.scrollTop = zone.scrollHeight;
+  while (zone.children.length > 30) zone.removeChild(zone.firstChild);
+}
+
+function showInterim(text, speaker) {
+  const zone = $('active-raw-zone');
+  let interim = zone.querySelector('.interim-line');
+  if (!interim) {
+    interim = document.createElement('div');
+    interim.className = 'interim interim-line';
+    zone.appendChild(interim);
+  }
+  const spk = speaker !== null ? `<span class="speaker-tag">S${speaker}</span>` : '';
+  interim.innerHTML = `${spk}${escapeHtml(text)}`;
+  zone.scrollTop = zone.scrollHeight;
+}
+
+function debugLog(text, status) {
+  const zone = $('debug-panel');
+  if (!zone) return;
+  const placeholder = zone.querySelector('span');
+  if (placeholder && placeholder.textContent.includes('no activity')) zone.innerHTML = '';
+  const line = document.createElement('div');
+  const colors = { error: '#ef4444', done: '#22c55e', warn: '#eab308' };
+  line.style.color = colors[status] || '#a1a1aa';
+  const t = new Date();
+  const ts = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`;
+  line.textContent = `[${ts}] ${text}`;
+  zone.appendChild(line);
+  zone.scrollTop = zone.scrollHeight;
+  while (zone.children.length > 40) zone.removeChild(zone.firstChild);
+}
+
+function toggleDebug() {
+  const panel = $('debug-panel');
+  const btn = $('btn-toggle-debug');
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    btn.textContent = 'Hide';
+  } else {
+    panel.style.display = 'none';
+    btn.textContent = 'Show';
+  }
+}
+
+async function flushBuffer() {
+  if (state.buffer.isProcessing) {
+    state.buffer.pendingFlush = true;
+    debugLog('Flush already in progress — queued', 'warn');
+    return;
+  }
+  if (state.buffer.utterances.length === 0) {
+    debugLog('Flush skipped — empty buffer', 'warn');
+    return;
+  }
+  state.buffer.isProcessing = true;
+  const toProcess = state.buffer.utterances.slice();
+  state.buffer.utterances = [];
+  const session = getActive();
+  if (!session) { state.buffer.isProcessing = false; return; }
+
+  const charCount = toProcess.reduce((a, u) => a + u.text.length, 0);
+  debugLog(`→ Calling Gemini (${toProcess.length} utt · ${charCount} chars)`);
+
+  try {
+    const newBullets = await generateLiveBullets(toProcess, session.brief, session.bullets, session.langPair, state.keys.gemini);
+    debugLog(`← Got ${newBullets.length} bullet${newBullets.length === 1 ? '' : 's'}`, newBullets.length > 0 ? 'done' : 'warn');
+    if (newBullets.length > 0) {
+      const ts = formatElapsed(Date.now() - session.startedAtMs);
+      newBullets.forEach(b => {
+        b.id = `${session.id}-b${session.bullets.length}`;
+        b.timestamp = ts;
+        session.bullets.push(b);
+      });
+      renderActiveBullets(session);
+    }
+  } catch (err) {
+    console.error('Flush error:', err);
+    const msg = err.message || String(err);
+    debugLog(`✗ ${msg.slice(0, 150)}`, 'error');
+  } finally {
+    state.buffer.isProcessing = false;
+    state.buffer.lastFlush = Date.now();
+    if (state.buffer.pendingFlush) { state.buffer.pendingFlush = false; flushBuffer(); }
+  }
+}
+
+async function generateLiveBullets(utterances, briefText, prevBullets, langPair, apiKey) {
+  const transcriptChunk = utterances.map(u => {
+    const spk = u.speaker !== null && u.speaker !== undefined ? `S${u.speaker}: ` : '';
+    return spk + u.text;
+  }).join('\n');
+  const prevTail = prevBullets.slice(-5).map(b => `- [${b.type}] ${b.text}`).join('\n') || '(none yet)';
+  const outputInstr = OUTPUT_INSTRUCTION[langPair.to] || OUTPUT_INSTRUCTION.th;
+
+  // Thai STT on Deepgram is noisy — warn Gemini to reconstruct from context
+  const noisyInputWarning = langPair.dgLang === 'th' ? `
+IMPORTANT: The Thai STT is unreliable and may contain:
+- Fragmented syllables (e.g. "เทส ล่า" instead of "Tesla")
+- Missing/garbled proper nouns — reconstruct from context
+- Word boundary errors
+Use context from the brief and previous bullets to interpret aggressively. Prefer producing bullets with your best interpretation over staying silent.` : '';
+
+  const sys = `You are a professional AI meeting secretary.
+Listening: ${langPair.dgLang} · Output: ${langPair.to}
+${outputInstr}
+${noisyInputWarning}
+
+Rules:
+- Output ONLY valid JSON. No markdown fences.
+- Keep English technical terms VERBATIM (API, KPI, deadline, Q3, ROI, SKU, launch, campaign, etc.)
+- Keep proper nouns verbatim
+- Drop fillers: 嗯/啊/那个, um/uh, ครับ/ค่ะ/นะ, etc.
+- Recover garbled English phonetics from context (don't translate)
+- Output 0-3 NEW bullets per call. Empty array if nothing substantive.
+- Don't repeat content from previous bullets
+- Each bullet = one complete, concise idea
+- type: "decision" | "discussion" | "action"`;
+
+  const user = `${briefText || '(no brief provided)'}
+
+=== PREVIOUS BULLETS (for continuity, do NOT repeat) ===
+${prevTail}
+
+=== NEW TRANSCRIPT CHUNK (${langPair.dgLang}, may have speaker tags) ===
+${transcriptChunk}
+
+Return strict JSON:
+{"bullets": [{"text": "...", "type": "decision|discussion|action"}]}
+
+Empty array is valid: {"bullets": []}`;
+
+  const raw = await callGemini(sys, user, apiKey);
+  const parsed = parseJson(raw);
+  return parsed.bullets || [];
+}
+
+function renderActiveBullets(session) {
+  const el = $('active-bullets');
+  el.innerHTML = '';
+  if (session.bullets.length === 0) {
+    el.innerHTML = '<div style="color: #52525b; font-size: 11px; padding: 10px 0;">No bullets yet...</div>';
+    return;
+  }
+  session.bullets.forEach(b => el.appendChild(buildBulletNode(b)));
+  el.scrollTop = el.scrollHeight;
+}
+
+function updateActiveClock() {
+  const s = getActive();
+  if (!s) return;
+  const elapsed = Date.now() - s.startedAtMs;
+  $('active-elapsed').textContent = formatElapsed(elapsed);
+  s.durationMs = elapsed;
+}
+
+async function stopRecording() {
+  try { state.mediaRecorder?.stop(); } catch (e) {}
+  try { state.stream?.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { state.socket?.close(); } catch (e) {}
+  clearInterval(state.keepaliveInterval);
+  clearInterval(state.flushInterval);
+  clearInterval(state.clockInterval);
+  await flushBuffer();
+  await new Promise(r => setTimeout(r, 500));
+  if (state.buffer.isProcessing || state.buffer.utterances.length > 0) await flushBuffer();
+}
+
+// ==================== ANNOTATE ====================
+async function annotateFromReadonly() {
+  const s = state.sessions.find(x => x.id === state.viewingSessionId);
+  if (!s || s.bullets.length === 0) { alert('No bullets to annotate'); return; }
+  if (!s.pdf || s.pdf.chunks.length === 0) { alert('No PDF in this session'); return; }
+  state.annotatedSessionId = s.id;
+  showView('annotate');
+  $('annotate-log').innerHTML = '';
+  $('annotate-result').style.display = 'none';
+  $('btn-download').style.display = 'none';
+  const l1 = logTo('annotate-log', `Mapping ${s.bullets.length} bullets [${s.langPair.label}]...`);
+  try {
+    const mappings = await mapBullets(s.pdf.chunks, s.bullets, state.keys.gemini);
+    const mapped = mappings.filter(m => m.section_ids?.length > 0 && (m.relevance ?? 0) >= 0.6).length;
+    logDone(l1, `Mapped ${mapped}/${s.bullets.length} bullets`);
+    const l2 = logTo('annotate-log', 'Drawing highlights on PDF...');
+    state.annotatedBytes = await annotatePdf(s.pdf.bytes, s.pdf.chunks, s.bullets, mappings);
+    logDone(l2, 'PDF annotated');
+    const pages = Math.max(...s.pdf.chunks.map(c => c.page));
+    $('annotate-stats').innerHTML = `
+      <div class="ph-stat"><div class="v">${s.bullets.length}</div><div class="l">Bullets</div></div>
+      <div class="ph-stat"><div class="v">${mapped}</div><div class="l">Mapped</div></div>
+      <div class="ph-stat"><div class="v">${s.pdf.chunks.length}</div><div class="l">Chunks</div></div>
+      <div class="ph-stat"><div class="v">${pages}</div><div class="l">Pages</div></div>
+    `;
+    $('annotate-result').style.display = 'block';
+    $('btn-download').style.display = 'block';
+  } catch (err) {
+    logFail(l1, err.message || String(err));
+  }
+}
+
+function closeAnnotate() {
+  if (state.viewingSessionId) showView('readonly');
+  else { renderWelcome(); showView('welcome'); }
+}
+
+async function mapBullets(chunks, bullets, apiKey) {
+  const chunksStr = chunks.map(c => `${c.id} (p${c.page}): ${c.text.slice(0, 180)}`).join('\n').slice(0, 30000);
+  const bulletsStr = bullets.map(b => `${b.id}: ${b.text}`).join('\n');
+  const sys = `Map meeting bullets to document chunks they reference.
+Output ONLY valid JSON.
+Each bullet maps to 0-3 most relevant chunk IDs. Use semantic relevance.
+Relevance 0.0-1.0 — >= 0.7 only for strong matches.`;
+  const user = `DOCUMENT CHUNKS:
+${chunksStr}
+
+MEETING BULLETS:
+${bulletsStr}
+
+Return: {"mappings": [{"bullet_id":"...","section_ids":["..."],"relevance":0.9}]}`;
+  const raw = await callGemini(sys, user, apiKey);
+  return parseJson(raw).mappings || [];
+}
+
+async function annotatePdf(originalBytes, chunks, bullets, mappings) {
+  const { PDFDocument, rgb } = PDFLib;
+  const pdfDoc = await PDFDocument.load(originalBytes.slice(0));
+  const pages = pdfDoc.getPages();
+  const colorMap = {
+    decision: rgb(1.0, 0.35, 0.35),
+    action: rgb(1.0, 0.70, 0.30),
+    discussion: rgb(1.0, 0.95, 0.30),
+  };
+  for (const m of mappings) {
+    if (!m.section_ids || m.section_ids.length === 0) continue;
+    if ((m.relevance ?? 0) < 0.6) continue;
+    const b = bullets.find(bu => bu.id === m.bullet_id);
+    if (!b) continue;
+    const color = colorMap[b.type] || colorMap.discussion;
+    for (const cid of m.section_ids) {
+      const c = chunks.find(x => x.id === cid);
+      if (!c) continue;
+      const p = pages[c.page - 1];
+      if (!p) continue;
+      p.drawRectangle({
+        x: c.bbox.x - 2, y: c.bbox.y - 2,
+        width: c.bbox.width + 4, height: c.bbox.height + 4,
+        color, opacity: 0.28,
+      });
+    }
+  }
+  return await pdfDoc.save();
+}
+
+function downloadPdf() {
+  if (!state.annotatedBytes) return;
+  const s = state.sessions.find(x => x.id === state.annotatedSessionId);
+  const blob = new Blob([state.annotatedBytes], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const base = s?.pdf?.file?.name?.replace(/\.pdf$/i, '') || 'document';
+  const tSlug = (s?.title || 'session').replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40);
+  a.download = `${base}-${tSlug}-annotated.pdf`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ==================== IN-SESSION SEARCH ====================
+let searchTimer = null;
+let searchInflight = false;
+
+// Wire up search bar → open overlay on focus/input
+document.addEventListener('DOMContentLoaded', wireSearch);
+function wireSearch() {
+  const topInput = $('active-search-input');
+  const overlayInput = $('overlay-search-input');
+  if (!topInput || !overlayInput) return;
+
+  topInput.addEventListener('focus', () => {
+    openSearchOverlay(topInput.value);
+    topInput.blur();
+  });
+  topInput.addEventListener('input', () => {
+    $('active-search-clear').style.display = topInput.value ? 'block' : 'none';
+    if (topInput.value) {
+      openSearchOverlay(topInput.value);
+      overlayInput.focus();
+    }
+  });
+
+  overlayInput.addEventListener('input', () => {
+    scheduleSearch(overlayInput.value);
+  });
+  overlayInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSearch();
+    if (e.key === 'Enter') {
+      clearTimeout(searchTimer);
+      runSearch(overlayInput.value);
+    }
+  });
+}
+
+function openSearchOverlay(prefillQuery = '') {
+  const s = getActive();
+  if (!s) { alert('No active session'); return; }
+  $('search-overlay').classList.add('open');
+  const overlayInput = $('overlay-search-input');
+  overlayInput.value = prefillQuery;
+  setTimeout(() => overlayInput.focus(), 50);
+  if (prefillQuery.trim()) scheduleSearch(prefillQuery);
+}
+
+function closeSearch() {
+  $('search-overlay').classList.remove('open');
+  $('active-search-input').value = '';
+  $('overlay-search-input').value = '';
+  $('active-search-clear').style.display = 'none';
+  // Reset body back to empty-state prompt
+  $('search-body').innerHTML = `
+    <div class="ph-search-empty">
+      <div style="font-size: 11px; color: #71717a; line-height: 1.7;">
+        Ask a question to recall what's been<br/>discussed so far in this meeting.
+      </div>
+      <div style="margin-top: 16px;">
+        <div style="font-size: 9px; color: #52525b; letter-spacing: 0.18em; margin-bottom: 8px;">TRY</div>
+        <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">What did they say about budget?</button>
+        <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">Any decisions made yet?</button>
+        <button class="ph-search-example" onclick="runExampleSearch(this.textContent)">What action items came up?</button>
+      </div>
+    </div>
+  `;
+}
+
+function clearSearch() {
+  $('active-search-input').value = '';
+  $('active-search-clear').style.display = 'none';
+}
+
+function runExampleSearch(text) {
+  $('overlay-search-input').value = text;
+  runSearch(text);
+}
+
+function scheduleSearch(query) {
+  clearTimeout(searchTimer);
+  const q = query.trim();
+  if (!q) return;
+  // Debounce 500ms
+  searchTimer = setTimeout(() => runSearch(q), 500);
+}
+
+async function runSearch(query) {
+  const q = query.trim();
+  if (!q) return;
+  if (searchInflight) return; // simple guard
+  const session = getActive();
+  if (!session) return;
+
+  if (session.bullets.length === 0) {
+    $('search-body').innerHTML = `
+      <div class="ph-search-answer no-match">
+        No bullets captured yet — nothing to search through.<br/>
+        Let the meeting run for a bit and try again.
+      </div>
+    `;
+    return;
+  }
+
+  searchInflight = true;
+  $('search-body').innerHTML = '<div class="ph-search-loading">Searching session bullets...</div>';
+
+  try {
+    const result = await searchSessionBullets(q, session, state.keys.gemini);
+    renderSearchResult(result, session);
+  } catch (err) {
+    console.error('Search error:', err);
+    $('search-body').innerHTML = `<div class="ph-search-error">Search failed: ${escapeHtml(err.message || String(err))}</div>`;
+  } finally {
+    searchInflight = false;
+  }
+}
+
+async function searchSessionBullets(query, session, apiKey) {
+  // Format bullets with index so Gemini can cite them
+  const bulletsStr = session.bullets.map((b, i) =>
+    `[${i}] (${b.timestamp || '0:00'}) [${b.type || 'discussion'}] ${b.text}`
+  ).join('\n');
+
+  const sys = `You answer the user's question by searching through meeting bullets captured so far.
+Output ONLY valid JSON. No markdown fences.
+
+Rules:
+- The bullets are indexed [0], [1], ... with timestamps in parentheses.
+- If relevant bullets exist: write a concise synthesized answer (1-3 sentences) summarizing what was discussed, and cite the bullet indices used.
+- If nothing relevant: set "found": false and briefly explain nothing matched.
+- Answer language: match the user's question language (Thai question → Thai answer, English question → English answer, Chinese question → Chinese answer).
+- Keep technical terms verbatim (API, KPI, Q3, launch, Tesla, etc.).
+- Do not invent facts not in the bullets.`;
+
+  const user = `SESSION BRIEF:
+${session.brief || '(no brief)'}
+
+SESSION BULLETS (indexed):
+${bulletsStr}
+
+USER QUESTION:
+${query}
+
+Return strict JSON:
+{"found": true|false, "answer": "...", "citations": [0, 2, 5]}
+
+If nothing relevant: {"found": false, "answer": "...", "citations": []}`;
+
+  const raw = await callGemini(sys, user, apiKey);
+  const parsed = parseJson(raw);
+  return {
+    found: parsed.found !== false,
+    answer: parsed.answer || '',
+    citations: Array.isArray(parsed.citations) ? parsed.citations : [],
+  };
+}
+
+function renderSearchResult(result, session) {
+  const body = $('search-body');
+  body.innerHTML = '';
+
+  const answerDiv = document.createElement('div');
+  answerDiv.className = 'ph-search-answer' + (result.found ? '' : ' no-match');
+  answerDiv.textContent = result.answer || (result.found ? 'No answer returned.' : 'Nothing matched your question.');
+  body.appendChild(answerDiv);
+
+  if (result.found && result.citations.length > 0) {
+    const label = document.createElement('div');
+    label.className = 'ph-search-citation-label';
+    label.textContent = `REFERENCED · ${result.citations.length} BULLET${result.citations.length === 1 ? '' : 'S'}`;
+    body.appendChild(label);
+
+    result.citations.forEach(idx => {
+      const b = session.bullets[idx];
+      if (!b) return;
+      const cit = document.createElement('div');
+      cit.className = 'ph-search-citation';
+      cit.innerHTML = `
+        <div class="ph-search-citation-meta">
+          <span class="ph-bullet-badge ${b.type || 'discussion'}">${b.type || 'discussion'}</span>
+          <span class="ph-bullet-time">${b.timestamp || '0:00'}</span>
+        </div>
+        <div class="ph-search-citation-text">${escapeHtml(b.text)}</div>
+      `;
+      body.appendChild(cit);
+    });
+  }
+}
+
+// ==================== GEMINI API ====================
+async function callGemini(systemPrompt, userPrompt, apiKey) {
+  const isGoogleDirect = apiKey.startsWith('AIza');
+  if (isGoogleDirect) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { temperature: 0.7, responseMimeType: 'application/json' },
+      }),
+    });
+    if (!res.ok) throw new Error(`Google API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const data = await res.json();
+    const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!content) throw new Error('Empty response (Google)');
+    return content;
+  }
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://stand-harness.local',
+      'X-Title': 'Stand Harness v5',
+    },
+    body: JSON.stringify({
+      model: 'google/gemini-2.5-flash',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.7,
+      response_format: { type: 'json_object' },
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('Empty response (OpenRouter)');
+  return content;
+}
+
+function parseJson(str) {
+  const cleaned = String(str).replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  try { return JSON.parse(cleaned); }
+  catch (e) {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('Failed to parse JSON: ' + cleaned.slice(0, 200));
+  }
+}
+
+// ==================== MOCK HISTORY (dev/demo) ====================
+const MOCK_HISTORY = [
+  {
+    id: 's-mock-1',
+    title: 'Q3 budget alignment',
+    langPair: LANG_PAIRS[2], // EN → 中
+    brief: '=== MEETING BRIEF ===\n\nTopics:\n  - Q3 budget allocation\n  - Marketing vs engineering priorities\n\nGoals:\n  - Reach consensus on split\n  - Identify compromise path',
+    briefMode: 'text',
+    pdf: null,
+    bullets: [
+      { id: 'mock1-b0', text: 'Q3预算分配尚未达成共识', type: 'discussion', timestamp: '2:14' },
+      { id: 'mock1-b1', text: '市场部门要求30%预算份额，用于Q4 campaign', type: 'discussion', timestamp: '5:32' },
+      { id: 'mock1-b2', text: '工程团队反对，要求至少40%用于新platform launch', type: 'discussion', timestamp: '8:45' },
+      { id: 'mock1-b3', text: 'CFO建议下周一前提出compromise方案', type: 'decision', timestamp: '14:20' },
+      { id: 'mock1-b4', text: '双方各自提交detailed breakdown，周五前完成', type: 'action', timestamp: '18:05' },
+    ],
+    startedAt: new Date(Date.now() - 2 * 86400000 + 14.5 * 3600000), // 2 days ago, 14:30
+    startedAtMs: Date.now() - 2 * 86400000 + 14.5 * 3600000,
+    durationMs: 20 * 60000 + 45000, // 20m 45s
+    status: 'ended',
+  },
+  {
+    id: 's-mock-2',
+    title: 'Dev sync — bug triage',
+    langPair: LANG_PAIRS[1], // TH → 中
+    brief: '=== MEETING BRIEF ===\n\nSync กับทีม dev จีน เรื่อง launch เดือนหน้า',
+    briefMode: 'text',
+    pdf: null,
+    bullets: [
+      { id: 'mock2-b0', text: '下月launch的项目仍有3个critical bug未解决', type: 'discussion', timestamp: '1:45' },
+      { id: 'mock2-b1', text: '开发团队建议推迟release一周以完成QA', type: 'discussion', timestamp: '4:20' },
+      { id: 'mock2-b2', text: '市场部门反对，campaign已预订media slot无法更改', type: 'discussion', timestamp: '7:55' },
+      { id: 'mock2-b3', text: 'PM今日内评估"部分feature延后release"的可行性', type: 'action', timestamp: '11:10' },
+      { id: 'mock2-b4', text: '中方负责前端QA，泰方负责API integration测试', type: 'decision', timestamp: '13:30' },
+    ],
+    startedAt: new Date(Date.now() - 3 * 86400000 + 10.25 * 3600000),
+    startedAtMs: Date.now() - 3 * 86400000 + 10.25 * 3600000,
+    durationMs: 14 * 60000 + 52000,
+    status: 'ended',
+  },
+  {
+    id: 's-mock-3',
+    title: 'Client delivery review',
+    langPair: LANG_PAIRS[4], // EN → TH
+    brief: '=== MEETING BRIEF ===\n\nClient review — delivery timeline negotiation',
+    briefMode: 'text',
+    pdf: null,
+    bullets: [
+      { id: 'mock3-b0', text: 'ลูกค้ากังวลเรื่อง timeline ของ deliverable', type: 'discussion', timestamp: '3:12' },
+      { id: 'mock3-b1', text: 'ต้องการ delivery ภายในสิ้นเดือน November', type: 'discussion', timestamp: '6:48' },
+      { id: 'mock3-b2', text: 'ประมาณการปัจจุบัน: กลาง December (delay 2 สัปดาห์)', type: 'discussion', timestamp: '9:22' },
+      { id: 'mock3-b3', text: 'ทางเลือก A: ลด scope ตัด feature B ออกจาก phase 1', type: 'discussion', timestamp: '14:05' },
+      { id: 'mock3-b4', text: 'ทางเลือก C: เพิ่ม 2 senior dev (cost +$45K)', type: 'discussion', timestamp: '19:30' },
+      { id: 'mock3-b5', text: 'ลูกค้าเลือก option C — รอ approval งบศุกร์', type: 'decision', timestamp: '24:50' },
+    ],
+    startedAt: new Date(Date.now() - 4 * 86400000 + 16 * 3600000),
+    startedAtMs: Date.now() - 4 * 86400000 + 16 * 3600000,
+    durationMs: 26 * 60000 + 20000,
+    status: 'ended',
+  },
+];
+
+function loadMockHistory() {
+  if (state.sessions.length === 0) {
+    state.sessions = [...MOCK_HISTORY];
+  }
+}
+
+// ==================== INIT ====================
+function updateClocks() {
+  const n = new Date();
+  const t = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+  $('ph-clock').textContent = t;
+}
+updateClocks();
+setInterval(updateClocks, 30000);
+
+loadMockHistory();
+renderWelcome();
+showView('welcome');
+wireSearch();
+</script>
+</body>
+</html>
